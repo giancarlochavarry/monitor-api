@@ -282,6 +282,61 @@ async def get_keylogs(
 AUDIO_UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "audio")
 os.makedirs(AUDIO_UPLOAD_DIR, exist_ok=True)
 
+CAMERA_UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "camera")
+os.makedirs(CAMERA_UPLOAD_DIR, exist_ok=True)
+
+
+@router.post("/camera-upload")
+async def upload_camera_image(
+    device_id: str,
+    image: UploadFile = File(...),
+    camera_type: str = "back",
+    captured_at: Optional[str] = None,
+    capture_id: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user_optional),
+):
+    """APK uploads a real camera JPEG via multipart/form-data"""
+    from app.models.camera_image import CameraImage
+    from datetime import datetime, timezone
+
+    device = await _get_device(device_id, current_user, db)
+
+    filename = f"cam_{uuid.uuid4()}.jpg"
+    filepath = os.path.join(CAMERA_UPLOAD_DIR, filename)
+    async with aiofiles.open(filepath, "wb") as f:
+        await f.write(await image.read())
+
+    image_url = f"/static/camera/{filename}"
+    ts = datetime.fromisoformat(captured_at) if captured_at else datetime.now(timezone.utc)
+
+    cam = CameraImage(
+        device_id=device.id,
+        image_url=image_url,
+        camera_type=camera_type,
+        captured_at=ts,
+    )
+    db.add(cam)
+
+    # If this was triggered by a remote command, mark the capture as done
+    if capture_id:
+        result = await db.execute(
+            select(RemoteCameraCapture).where(
+                RemoteCameraCapture.id == capture_id,
+                RemoteCameraCapture.device_id == device_id,
+            )
+        )
+        remote = result.scalar_one_or_none()
+        if remote:
+            remote.image_url = image_url
+            remote.captured_at = ts
+            remote.status = "captured"
+
+    device.last_seen = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(cam)
+    return {"id": cam.id, "image_url": image_url, "camera_type": camera_type, "captured_at": ts.isoformat()}
+
 
 @router.post("/audio-ambient", response_model=AmbientAudioResponse)
 async def upload_ambient_audio(
