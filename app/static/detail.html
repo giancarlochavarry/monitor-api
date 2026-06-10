@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor — Detalle</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#333;padding:16px;max-width:800px;margin:0 auto}
+h1{font-size:20px;color:#041B4D;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.card h3{font-size:15px;color:#041B4D;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #eee}
+.row:last-child{border-bottom:none}.label{color:#888}.val{font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
+.status{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.status.on{background:#d4edda;color:#155724}.status.off{background:#f8d7da;color:#721c24}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.kpi .num{font-size:22px;font-weight:700;color:#041B4D}.kpi .lbl{font-size:11px;color:#888;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#15C7E8;color:#fff}.btn-primary:hover{background:#0E9DB8}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+a{color:#15C7E8;text-decoration:none;font-size:12px}.error{color:#e74c3c;padding:20px;text-align:center}.loading{text-align:center;padding:40px;color:#888}
+.app-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #f0f0f0}
+.screenshots{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.thumb{min-width:80px;height:60px;background:#eee;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="login" style="max-width:360px;margin:80px auto">
+  <div class="card" style="padding:24px">
+    <h1 style="margin-bottom:20px">🔐 Acceso</h1>
+    <div style="margin-bottom:12px">
+      <label style="font-size:13px;color:#666;display:block;margin-bottom:4px">Email</label>
+      <input id="email" value="admin@monitor.com" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px">
+    </div>
+    <button class="btn btn-primary" onclick="login()" style="width:100%;justify-content:center">Ingresar</button>
+    <div id="login-err" class="error" style="display:none;padding:8px 0"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <h1>📱 <span id="dev-name">Dispositivo</span> <span id="dev-status" class="status">● <span id="status-text">—</span></span></h1>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="num" id="kpi-locs">0</div><div class="lbl">Ubicaciones</div></div>
+    <div class="kpi"><div class="num" id="kpi-ss">0</div><div class="lbl">Capturas</div></div>
+    <div class="kpi"><div class="num" id="kpi-alerts">0</div><div class="lbl">Alertas</div></div>
+    <div class="kpi"><div class="num" id="kpi-battery">—</div><div class="lbl">Batería</div></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="takePhoto('front')">📷 Foto frontal</button>
+    <button class="btn btn-primary" onclick="takePhoto('back')">📷 Foto trasera</button>
+    <button class="btn btn-primary" onclick="requestAmbientAudio()">🎙️ Grabar audio ambiental</button>
+  </div>
+
+  <div class="card"><h3>📍 Ubicación</h3><div id="location-data"><div class="loading">Cargando...</div></div></div>
+  <div class="card"><h3>📊 Apps usadas</h3><div id="usage-data"><div class="loading">Cargando...</div></div></div>
+  <div class="card"><h3>🔋 Batería</h3><div id="battery-data"><div class="loading">Cargando...</div></div></div>
+
+  <!-- Screenshots section (hidden if none) -->
+  <div class="card" id="ss-section" style="display:none"><h3>📸 Capturas</h3><div class="screenshots" id="ss-gallery"></div></div>
+
+  <!-- Ambient Audio section -->
+  <div class="card" id="audio-section"><h3>🎙️ Audio Ambiental</h3><div id="audio-data"><div class="loading">Cargando...</div></div></div>
+</div>
+
+<script>
+const API = window.location.origin + '/api';
+let token = localStorage.getItem('mp_token');
+const DEVICE_ID = "6f3dad28-80c3-4114-a8fc-06d994575a0f";
+let autoRefresh = null;
+
+async function login() {
+  const email = document.getElementById('email').value;
+  const err = document.getElementById('login-err');
+  err.style.display = 'none';
+  try {
+    let r = await fetch(API+'/auth/token/'+encodeURIComponent(email));
+    if (!r.ok) { err.textContent='Error al obtener acceso'; err.style.display='block'; return; }
+    const d = await r.json();
+    token = d.access_token;
+    localStorage.setItem('mp_token', token);
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadData();
+    if (autoRefresh) clearInterval(autoRefresh);
+    autoRefresh = setInterval(loadData, 5000);
+  } catch(e) { err.textContent='Error de conexión: '+e.message; err.style.display='block'; }
+}
+
+function api(path) {
+  return fetch(API+path, {headers: {'Authorization':'***'+token}}).then(r => {
+    if (r.status === 401) { localStorage.removeItem('mp_token'); location.reload(); }
+    return r.json();
+  });
+}
+
+async function loadData() {
+  try {
+    const device = await api('/devices/'+DEVICE_ID);
+    document.getElementById('dev-name').textContent = device.device_name || 'Dispositivo';
+    const online = device.last_seen && (Date.now() - new Date(device.last_seen).getTime() < 600000);
+    const st = document.getElementById('dev-status');
+    st.className = 'status '+(online?'on':'off');
+    st.innerHTML = '● '+(online?'En línea':'Desconectado');
+    document.getElementById('kpi-locs').textContent = device.total_locations || 0;
+    document.getElementById('kpi-ss').textContent = device.total_screenshots || 0;
+    document.getElementById('kpi-alerts').textContent = device.total_alerts || 0;
+
+    // Battery
+    try {
+      const bt = await api('/devices/'+DEVICE_ID+'/battery?limit=1');
+      if (bt && bt.length) {
+        document.getElementById('kpi-battery').textContent = bt[0].level+'%';
+      } else {
+        document.getElementById('kpi-battery').textContent = '—';
+      }
+    } catch(e) { document.getElementById('kpi-battery').textContent = '—'; }
+
+    // Locations
+    try {
+      const locs = await api('/devices/'+DEVICE_ID+'/locations?limit=3');
+      if (locs && locs.length) {
+        let h = '';
+        locs.forEach(l => {
+          h += '<div class="row"><span class="label">📍 '+l.latitude.toFixed(4)+', '+l.longitude.toFixed(4)+'</span>'+
+            '<span class="val">'+(l.accuracy?l.accuracy+'m':'')+'</span></div>'+
+            '<div style="font-size:11px;color:#888;margin:-4px 0 4px">'+
+            new Date(l.recorded_at).toLocaleString()+'</div>';
+        });
+        const last = locs[0];
+        h += '<a href="https://www.google.com/maps?q='+last.latitude+','+last.longitude+'" target="_blank">Ver en Google Maps →</a>';
+        document.getElementById('location-data').innerHTML = h;
+      } else {
+        document.getElementById('location-data').innerHTML = '<div style="color:#888;padding:8px 0;font-size:13px">Sin datos</div>';
+      }
+    } catch(e) { document.getElementById('location-data').innerHTML = '<div class="error">Error</div>'; }
+
+    // Usage
+    try {
+      const usage = await api('/devices/'+DEVICE_ID+'/usage?limit=15');
+      if (usage && usage.length) {
+        let h = '';
+        usage.forEach(u => {
+          const secs = u.duration_seconds || 0;
+          const time = secs > 60 ? Math.round(secs/60)+' min' : secs+'s';
+          h += '<div class="app-item"><span>'+(u.app_name||u.package_name||'—')+'</span><span style="color:#888">'+time+'</span></div>';
+        });
+        document.getElementById('usage-data').innerHTML = h;
+      } else {
+        document.getElementById('usage-data').innerHTML = '<div style="color:#888;padding:8px 0;font-size:13px">Sin datos</div>';
+      }
+    } catch(e) { document.getElementById('usage-data').innerHTML = '<div class="error">Error</div>'; }
+
+    // Battery details
+    try {
+      const bt = await api('/devices/'+DEVICE_ID+'/battery?limit=5');
+      if (bt && bt.length) {
+        let h = '';
+        bt.forEach(b => {
+          h += '<div class="row"><span class="label">'+(b.is_charging?'🔌 Cargando':'🔋 ')+b.level+'%</span>'+
+            '<span class="val" style="font-size:11px;color:#888">'+new Date(b.recorded_at).toLocaleString()+'</span></div>';
+        });
+        document.getElementById('battery-data').innerHTML = h;
+      } else {
+        document.getElementById('battery-data').innerHTML = '<div style="color:#888;padding:8px 0;font-size:13px">Sin datos de batería</div>';
+      }
+    } catch(e) { document.getElementById('battery-data').innerHTML = '<div class="error">Error</div>'; }
+
+    // Ambient Audio
+    try {
+      const audios = await api('/devices/'+DEVICE_ID+'/audio-ambient?limit=5');
+      if (audios && audios.length) {
+        let h = '';
+        audios.forEach(a => {
+          const ts = new Date(a.recorded_at).toLocaleString();
+          h += '<div style="margin-bottom:8px;padding:8px;background:#f5f5f5;border-radius:8px">'+
+            '<div style="font-size:11px;color:#888;margin-bottom:4px">'+ts+' ('+a.duration_seconds+'s)</div>'+
+            '<audio controls preload="none" style="width:100%">'+
+            '<source src="'+a.audio_url+'" type="audio/mp4">'+
+            'Tu navegador no soporta audio.</audio></div>';
+        });
+        document.getElementById('audio-data').innerHTML = h;
+      } else {
+        document.getElementById('audio-data').innerHTML = '<div style="color:#888;padding:8px 0;font-size:13px">Sin grabaciones de audio</div>';
+      }
+    } catch(e) { document.getElementById('audio-data').innerHTML = '<div class="error">Error</div>'; }
+
+  } catch(e) {
+    document.getElementById('location-data').innerHTML = '<div class="error">Error: '+e.message+'</div>';
+  }
+}
+
+async function takePhoto(type) {
+  try {
+    const r = await fetch(API+'/devices/'+DEVICE_ID+'/camera-remote/request', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'***'+token},
+      body: JSON.stringify({camera_type: type})
+    });
+    const d = await r.json();
+    alert('📷 Comando enviado: foto '+(type==='front'?'frontal':'trasera')+'.\nEl celular tomará la foto cuando reciba el comando.');
+  } catch(e) {
+    alert('Error: '+e.message);
+  }
+}
+
+async function requestAmbientAudio() {
+  try {
+    const r = await fetch(API+'/devices/'+DEVICE_ID+'/commands', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'***'+token},
+      body: JSON.stringify({command: 'record_ambient'})
+    });
+    if (!r.ok) throw new Error('Error al enviar comando');
+    alert('🎙️ Comando enviado: grabar audio ambiental (10s).\nEl celular grabará y subirá el audio automáticamente.');
+  } catch(e) {
+    alert('Error: '+e.message);
+  }
+}
+
+// Auto-login
+if (token) {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadData();
+  autoRefresh = setInterval(loadData, 5000);
+}
+</script>
+</body>
+</html>
