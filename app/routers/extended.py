@@ -138,6 +138,17 @@ async def get_gmail(device_id: str, limit: int = Query(200, le=1000),
     )
     return result.scalars().all()
 
+@router.get("/outlook", response_model=list[OutlookResponse])
+async def get_outlook(device_id: str, limit: int = Query(200, le=1000),
+                      db: AsyncSession = Depends(get_db),
+                      current_user: User = Depends(get_current_user)):
+    await _get_device(device_id, current_user, db)
+    result = await db.execute(
+        select(OutlookCapture).where(OutlookCapture.device_id == device_id)
+        .order_by(desc(OutlookCapture.timestamp)).limit(limit)
+    )
+    return result.scalars().all()
+
 # ─── Device Log (generic) ─────────────────────────────
 
 @router.post("/logs", status_code=201)

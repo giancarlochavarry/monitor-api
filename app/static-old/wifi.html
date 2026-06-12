@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MonitorPro — WiFi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F5F6F8;color:#1A1A2E}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#041B4D;padding:24px 0;flex-shrink:0;overflow-y:auto}
+.sidebar .logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.sidebar .logo h2{color:#fff;font-size:20px;font-weight:800}
+.sidebar .logo p{color:#8BA2C4;font-size:12px;margin-top:2px}
+.sidebar nav{margin-top:16px}
+.sidebar a{display:flex;align-items:center;gap:12px;padding:10px 20px;color:#8BA2C4;font-size:14px;text-decoration:none;transition:all 0.15s;border-left:3px solid transparent}
+.sidebar a:hover{background:rgba(255,255,255,0.04);color:#E5E7EB}
+.sidebar a.active{background:rgba(21,199,232,0.1);color:#15C7E8;border-left-color:#15C7E8}
+.sidebar a i{width:20px;text-align:center;font-size:16px}
+.main{flex:1;overflow-y:auto;padding:24px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{font-size:24px;font-weight:700}
+.header select{padding:8px 12px;border:2px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff;font-family:'Inter',sans-serif}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:20px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.wifi-table{width:100%;border-collapse:collapse}
+.wifi-table th{text-align:left;padding:10px 12px;font-size:12px;font-weight:600;color:#6B7280;text-transform:uppercase;border-bottom:1px solid #E5E7EB}
+.wifi-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid #F3F4F6}
+.wifi-table tr:hover{background:#F9FAFB}
+.signal-bar{display:inline-flex;align-items:end;gap:2px;height:16px}
+.signal-bar span{width:4px;border-radius:2px;background:#CBD5E1;transition:all 0.3s}
+.signal-bar span.active{background:#15C7E8}
+.signal-strong span.active{background:#10B981}
+.signal-medium span.active{background:#F59E0B}
+.signal-weak span.active{background:#EF4444}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.stat-card .num{font-size:28px;font-weight:700;color:#041B4D}
+.stat-card .label{font-size:12px;color:#6B7280;margin-top:4px}
+.freq-bar{height:8px;border-radius:4px;background:#E5E7EB;overflow:hidden;width:80px;display:inline-block;vertical-align:middle}
+.freq-bar-inner{height:100%;border-radius:4px;background:linear-gradient(90deg,#15C7E8,#10B981)}
+.badge-connected{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:#D1FAE5;color:#059669}
+.badge-nearby{background:#F3F4F6;color:#6B7280;display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+</style></head>
+<body>
+<div class="layout"><div class="sidebar">
+<div class="logo"><h2>📊 MonitorPro</h2><p>Control corporativo</p></div>
+<nav>
+<a href="/dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+<a href="/dashboard/gps"><i class="fas fa-map-marker-alt"></i> GPS</a>
+<a href="/dashboard/wifi" class="active"><i class="fas fa-wifi"></i> WiFi</a>
+<a href="/dashboard/calendar"><i class="fas fa-calendar"></i> Calendario</a>
+<a href="/dashboard/sms"><i class="fas fa-comment-dots"></i> SMS</a>
+<a href="/dashboard/contacts-list"><i class="fas fa-address-book"></i> Contactos</a>
+<a href="/dashboard/email"><i class="fas fa-envelope"></i> Correo</a>
+<a href="/dashboard/social"><i class="fas fa-comments"></i> Social</a>
+<a href="/dashboard/browser"><i class="fas fa-globe"></i> Navegación</a>
+<a href="/dashboard/calls"><i class="fas fa-phone"></i> Llamadas</a>
+</nav></div>
+<div class="main">
+<div class="header"><h1><i class="fas fa-wifi" style="color:#15C7E8"></i> Redes WiFi</h1>
+<select id="deviceSelect" onchange="loadWifi()"><option value="">Seleccionar...</option></select></div>
+<div class="stats" id="statsRow">
+<div class="stat-card"><div class="num" id="totalNetworks">0</div><div class="label">Redes detectadas</div></div>
+<div class="stat-card"><div class="num" id="connected">0</div><div class="label">Conectado</div></div>
+<div class="stat-card"><div class="num" id="uniqueSsid">0</div><div class="label">Redes únicas</div></div>
+<div class="stat-card"><div class="num" id="lastScan">—</div><div class="label">Último escaneo</div></div>
+</div>
+<div class="card"><h2><i class="fas fa-list"></i> Historial de redes</h2>
+<div style="overflow-x:auto">
+<table class="wifi-table"><thead><tr><th>Red (SSID)</th><th>BSSID</th><th>Señal</th><th>Frecuencia</th><th>Estado</th><th>IP</th><th>Velocidad</th><th>Fecha</th></tr></thead>
+<tbody id="wifiBody"></tbody></table>
+</div></div></div></div>
+<script>
+const API=window.location.origin+'/api';let wifiData=[],token=localStorage.getItem('token');
+async function f(p,o={}){const h={'Content-Type':'application/json',...o.headers};if(token)h['Authorization']='Bearer '+token;const r=await fetch(API+p,{...o,headers:h});if(r.status==401){localStorage.removeItem('token');window.location='/login';return null}return r.json()}
+async function loadDevices(){const d=await f('/devices');if(!d)return;const s=document.getElementById('deviceSelect');s.innerHTML='<option value="">Seleccionar...</option>';d.forEach(v=>{s.innerHTML+=`<option value="${v.id}">${v.device_name||v.id}</option>`});const sv=localStorage.getItem('selectedDeviceId');if(sv&&d.some(x=>x.id===sv)){s.value=sv;loadWifi()}}
+async function loadWifi(){const did=document.getElementById('deviceSelect').value;if(!did)return;localStorage.setItem('selectedDeviceId',did);const d=await f('/devices/'+did+'/wifi?limit=500')||[];wifiData=d;renderWifi(d)}
+function renderWifi(data){const tb=document.getElementById('wifiBody');let con=0,uniq=new Set,last='—';data.forEach(w=>{if(w.is_connected)con++;if(w.ssid)uniq.add(w.ssid);const t=w.recorded_at;if(t&&(last=='—'||t>last))last=t});document.getElementById('totalNetworks').textContent=data.length;document.getElementById('connected').textContent=con;document.getElementById('uniqueSsid').textContent=uniq.size;document.getElementById('lastScan').textContent=last!='—'?new Date(last).toLocaleTimeString('es-PE'):'—';tb.innerHTML=data.map(w=>{const rssi=w.rssi||-100;const bars=rssi>-50?4:rssi>-65?3:rssi>-80?2:1;const barClass=rssi>-65?'signal-strong':rssi>-80?'signal-medium':'signal-weak';const freq=w.frequency||0;const freqLabel=freq>5000?'5 GHz':freq>2400?'2.4 GHz':'—';const freqPct=Math.min((rssi+100)/50*100,100);return `<tr><td><strong>${esc(w.ssid)}</strong></td><td style="font-size:12px;color:#6B7280;font-family:monospace">${w.bssid||'—'}</td><td><div class="signal-bar ${barClass}">${[1,2,3,4].map(i=>`<span class="${i<=bars?'active':''}" style="height:${4+i*3}px"></span>`).join('')}</div><span style="font-size:11px;color:#6B7280;margin-left:6px">${rssi} dBm</span></td><td><span style="font-size:12px">${freqLabel}</span><div class="freq-bar"><div class="freq-bar-inner" style="width:${Math.max(10,freqPct)}%"></div></div></td><td>${w.is_connected?'<span class="badge-connected">Conectado</span>':'<span class="badge-nearby">Cercana</span>'}</td><td style="font-size:12px;font-family:monospace;color:#6B7280">${w.ip_address||'—'}</td><td style="font-size:12px">${w.link_speed||'—'} Mbps</td><td style="font-size:12px;color:#9CA3AF">${w.recorded_at?new Date(w.recorded_at).toLocaleString('es-PE'):'—'}</td></tr>`}).join('')}
+function esc(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+loadDevices();
+</script></body></html>

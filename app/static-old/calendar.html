@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MonitorPro — Calendario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F5F6F8;color:#1A1A2E}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#041B4D;padding:24px 0;flex-shrink:0;overflow-y:auto}
+.sidebar .logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.sidebar .logo h2{color:#fff;font-size:20px;font-weight:800}
+.sidebar .logo p{color:#8BA2C4;font-size:12px;margin-top:2px}
+.sidebar nav{margin-top:16px}
+.sidebar a{display:flex;align-items:center;gap:12px;padding:10px 20px;color:#8BA2C4;font-size:14px;text-decoration:none;transition:all 0.15s;border-left:3px solid transparent}
+.sidebar a:hover{background:rgba(255,255,255,0.04);color:#E5E7EB}
+.sidebar a.active{background:rgba(21,199,232,0.1);color:#15C7E8;border-left-color:#15C7E8}
+.sidebar a i{width:20px;text-align:center;font-size:16px}
+.main{flex:1;overflow-y:auto;padding:24px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{font-size:24px;font-weight:700}
+.header select{padding:8px 12px;border:2px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff;font-family:'Inter',sans-serif}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:20px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:12px}
+.cal-event{padding:16px;border-radius:12px;border:1px solid #E5E7EB;border-left:4px solid #15C7E8;transition:all 0.15s}
+.cal-event:hover{border-color:#15C7E8;box-shadow:0 4px 12px rgba(21,199,232,0.08)}
+.cal-title{font-weight:600;font-size:14px;color:#1A1A2E}
+.cal-time{font-size:12px;color:#6B7280;margin-top:4px;display:flex;align-items:center;gap:6px}
+.cal-desc{font-size:13px;color:#6B7280;margin-top:8px;line-height:1.4}
+.cal-location{font-size:12px;color:#9CA3AF;margin-top:4px}
+.calendar{display:flex;gap:16px}
+.month-grid{flex:1}
+.month-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.month-header h3{font-size:18px;font-weight:700;color:#041B4D}
+.month-header button{background:none;border:none;font-size:18px;color:#6B7280;cursor:pointer;padding:4px 12px;border-radius:8px}
+.month-header button:hover{background:#F3F4F6}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:600;color:#6B7280;margin-bottom:8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{padding:10px;text-align:center;font-size:13px;border-radius:8px;cursor:pointer}
+.day:hover{background:#F3F4F6}
+.day.has-event{background:#DBEAFE;color:#1D4ED8;font-weight:600}
+.day.today{background:#15C7E8;color:#fff;font-weight:700}
+.day.empty{visibility:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.stat-card .num{font-size:28px;font-weight:700;color:#041B4D}
+.stat-card .label{font-size:12px;color:#6B7280;margin-top:4px}
+</style></head>
+<body>
+<div class="layout"><div class="sidebar">
+<div class="logo"><h2>📊 MonitorPro</h2><p>Control corporativo</p></div>
+<nav>
+<a href="/dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+<a href="/dashboard/gps"><i class="fas fa-map-marker-alt"></i> GPS</a>
+<a href="/dashboard/calendar" class="active"><i class="fas fa-calendar"></i> Calendario</a>
+<a href="/dashboard/sms"><i class="fas fa-comment-dots"></i> SMS</a>
+<a href="/dashboard/social"><i class="fas fa-comments"></i> Social</a>
+<a href="/dashboard/email"><i class="fas fa-envelope"></i> Correo</a>
+<a href="/dashboard/contacts-list"><i class="fas fa-address-book"></i> Contactos</a>
+<a href="/dashboard/calls"><i class="fas fa-phone"></i> Llamadas</a>
+<a href="/dashboard/browser"><i class="fas fa-globe"></i> Navegación</a>
+<a href="/dashboard/wifi"><i class="fas fa-wifi"></i> WiFi</a>
+<a href="/dashboard/keylogs"><i class="fas fa-keyboard"></i> Teclas</a>
+</nav></div>
+<div class="main">
+<div class="header"><h1><i class="fas fa-calendar" style="color:#15C7E8"></i> Calendario</h1>
+<select id="deviceSelect" onchange="loadCalendar()"><option value="">Seleccionar...</option></select></div>
+<div class="stats" id="statsRow">
+<div class="stat-card"><div class="num" id="totalEvents">0</div><div class="label">Eventos totales</div></div>
+<div class="stat-card"><div class="num" id="monthEvents">0</div><div class="label">Este mes</div></div>
+<div class="stat-card"><div class="num" id="calendars">0</div><div class="label">Calendarios</div></div>
+</div>
+<div class="card" style="display:flex;gap:24px;flex-wrap:wrap">
+<div class="calendar" style="flex:1;min-width:300px">
+<div class="month-header"><button onclick="prevMonth()">‹</button><h3 id="monthLabel">Junio 2026</h3><button onclick="nextMonth()">›</button></div>
+<div class="weekdays"><span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span></div>
+<div class="days" id="daysGrid"></div></div>
+<div style="flex:1;min-width:300px">
+<h2 style="font-size:16px;font-weight:600;margin-bottom:12px"><i class="fas fa-list"></i> Eventos del día</h2>
+<div id="dayEvents"><p style="color:#9CA3AF">Selecciona un día</p></div>
+</div></div>
+<div class="card"><h2><i class="fas fa-list"></i> Todos los eventos</h2>
+<div class="cal-grid" id="eventsList"><p style="color:#9CA3AF">Selecciona un dispositivo</p></div>
+</div></div></div>
+<script>
+const API=window.location.origin+'/api';let events=[],token=localStorage.getItem('token'),currentMonth=new Date().getMonth(),currentYear=new Date().getFullYear(),selectedDay=null;
+async function f(p,o={}){const h={'Content-Type':'application/json',...o.headers};if(token)h['Authorization']='Bearer '+token;const r=await fetch(API+p,{...o,headers:h});if(r.status==401){localStorage.removeItem('token');window.location='/login';return null}return r.json()}
+async function loadDevices(){const d=await f('/devices');if(!d)return;const s=document.getElementById('deviceSelect');s.innerHTML='<option value="">Seleccionar...</option>';d.forEach(v=>{s.innerHTML+=`<option value="${v.id}">${v.device_name||v.id}</option>`});const sv=localStorage.getItem('selectedDeviceId');if(sv&&d.some(x=>x.id===sv)){s.value=sv;loadCalendar()}}
+async function loadCalendar(){const did=document.getElementById('deviceSelect').value;if(!did)return;localStorage.setItem('selectedDeviceId',did);const d=await f('/devices/'+did+'/calendar?limit=500')||[];events=d;renderCalendar();renderEvents(d)}
+function renderCalendar(){const mLabel=document.getElementById('monthLabel');mLabel.textContent=new Date(currentYear,currentMonth).toLocaleString('es-PE',{month:'long',year:'numeric'});const grid=document.getElementById('daysGrid');grid.innerHTML='';const first=new Date(currentYear,currentMonth,1).getDay();const daysIn=new Date(currentYear,currentMonth+1,0).getDate();const eventDays=new Set(events.filter(e=>{const d=new Date(e.start_time);return d.getMonth()==currentMonth&&d.getFullYear()==currentYear}).map(e=>new Date(e.start_time).getDate()));for(let i=0;i<first;i++)grid.innerHTML+='<div class="day empty"></div>';for(let d=1;d<=daysIn;d++){let cls='day';if(eventDays.has(d))cls+=' has-event';const today=new Date();if(d==today.getDate()&&currentMonth==today.getMonth()&&currentYear==today.getFullYear())cls+=' today';grid.innerHTML+=`<div class="${cls}" onclick="selectDay(${d})">${d}</div>`}}let mE=0;events.forEach(e=>{const d=new Date(e.start_time);if(d.getMonth()==currentMonth&&d.getFullYear()==currentYear)mE++});document.getElementById('totalEvents').textContent=events.length;document.getElementById('monthEvents').textContent=mE;document.getElementById('calendars').textContent=new Set(events.filter(e=>e.calendar_name).map(e=>e.calendar_name)).size}
+function selectDay(d){selectedDay=d;const dayEvents=document.getElementById('dayEvents');const dayEvs=events.filter(e=>{const ed=new Date(e.start_time);return ed.getDate()==d&&ed.getMonth()==currentMonth&&ed.getFullYear()==currentYear});if(dayEvs.length==0){dayEvents.innerHTML='<p style="color:#9CA3AF">Sin eventos este día</p>';return}dayEvents.innerHTML=dayEvs.map(e=>`<div style="padding:12px;border-bottom:1px solid #F3F4F6;display:flex;gap:10px;align-items:start"><div style="width:4px;height:40px;border-radius:2px;background:#15C7E8;flex-shrink:0"></div><div><div style="font-weight:600;font-size:14px">${esc(e.title||'Sin título')}</div><div style="font-size:12px;color:#6B7280">${new Date(e.start_time).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})} - ${new Date(e.end_time).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('')}
+function prevMonth(){currentMonth--;if(currentMonth<0){currentMonth=11;currentYear--}renderCalendar();renderEvents(events)}
+function nextMonth(){currentMonth++;if(currentMonth>11){currentMonth=0;currentYear++}renderCalendar();renderEvents(events)}
+function renderEvents(data){const list=document.getElementById('eventsList');const sorted=data.sort((a,b)=>new Date(a.start_time)-new Date(b.start_time));list.innerHTML=sorted.slice(0,200).map(e=>`<div class="cal-event"><div class="cal-title">${esc(e.title||'Sin título')}</div><div class="cal-time"><i class="far fa-clock"></i>${new Date(e.start_time).toLocaleString('es-PE')} - ${new Date(e.end_time).toLocaleString('es-PE')}</div>${e.eventLocation?`<div class="cal-location"><i class="fas fa-map-marker-alt"></i> ${esc(e.eventLocation)}</div>`:''}${e.description?`<div class="cal-desc">${esc(e.description.substring(0,200))}</div>`:''}</div>`).join('')}
+function esc(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+loadDevices();
+</script></body></html>
