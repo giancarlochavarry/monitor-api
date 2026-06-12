@@ -7,3 +7,23 @@ __pycache__/
 venv/
 *.egg-info/
 .DS_Store
+*.apk
+
+# Next.js static export (generated)
+app/static/dashboard
+app/static/_next
+app/static/*.txt
+app/static/_not-found
+app/static/favicon.ico
+app/static/file.svg
+app/static/globe.svg
+app/static/next.svg
+app/static/vercel.svg
+app/static/window.svg
+app/static/404.html
+app/static/_not-found.html
+app/static/login.html
+app/static/dashboard.html
+
+# Generated static pages
+app/static/apks/

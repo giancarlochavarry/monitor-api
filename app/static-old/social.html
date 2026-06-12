@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MonitorPro — Social</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F5F6F8;color:#1A1A2E}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#041B4D;padding:24px 0;flex-shrink:0;overflow-y:auto}
+.sidebar .logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.sidebar .logo h2{color:#fff;font-size:20px;font-weight:800}
+.sidebar .logo p{color:#8BA2C4;font-size:12px;margin-top:2px}
+.sidebar nav{margin-top:16px}
+.sidebar a{display:flex;align-items:center;gap:12px;padding:10px 20px;color:#8BA2C4;font-size:14px;font-weight:500;text-decoration:none;transition:all 0.15s;border-left:3px solid transparent}
+.sidebar a:hover{background:rgba(255,255,255,0.04);color:#E5E7EB}
+.sidebar a.active{background:rgba(21,199,232,0.1);color:#15C7E8;border-left-color:#15C7E8}
+.sidebar a i{width:20px;text-align:center;font-size:16px}
+.main{flex:1;overflow-y:auto;padding:24px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{font-size:24px;font-weight:700}
+.header .device-selector select{padding:8px 12px;border:2px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff;font-family:'Inter',sans-serif}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:20px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.platform-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.platform-tab{padding:8px 20px;border-radius:8px;border:2px solid #E5E7EB;background:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif;color:#6B7280}
+.platform-tab:hover{border-color:#15C7E8;color:#15C7E8}
+.platform-tab.active{background:#15C7E8;color:#fff;border-color:#15C7E8}
+.msg-list{max-height:600px;overflow-y:auto}
+.msg-item{padding:12px 0;border-bottom:1px solid #F3F4F6;display:flex;gap:12px}
+.msg-item:last-child{border-bottom:none}
+.msg-avatar{width:40px;height:40px;border-radius:50%;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#1D4ED8;flex-shrink:0}
+.msg-content{flex:1}
+.msg-sender{font-weight:600;font-size:14px}
+.msg-platform{font-size:11px;color:#6B7280;margin-left:8px}
+.msg-text{color:#374151;font-size:13px;margin-top:4px;line-height:1.4}
+.msg-time{font-size:11px;color:#9CA3AF;margin-top:4px}
+.conversation-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.conversation-card{padding:16px;border-radius:12px;background:#fff;border:1px solid #E5E7EB;cursor:pointer;transition:all 0.15s}
+.conversation-card:hover{border-color:#15C7E8;box-shadow:0 4px 12px rgba(21,199,232,0.1)}
+.conversation-card .name{font-weight:600;font-size:14px}
+.conversation-card .last-msg{font-size:13px;color:#6B7280;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conversation-card .platform-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-top:8px}
+.whatsapp-badge{background:#D1FAE5;color:#059669}
+.facebook-badge{background:#DBEAFE;color:#1D4ED8}
+.instagram-badge{background:#FCE7F3;color:#BE185D}
+.telegram-badge{background:#DBEAFE;color:#2563EB}
+.empty-state{text-align:center;padding:40px;color:#9CA3AF}
+.empty-state i{font-size:48px;margin-bottom:16px;color:#D1D5DB}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="sidebar">
+<div class="logo"><h2>📊 MonitorPro</h2><p>Control corporativo</p></div>
+<nav>
+<a href="/dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+<a href="/dashboard/gps"><i class="fas fa-map-marker-alt"></i> GPS</a>
+<a href="/dashboard/social" class="active"><i class="fas fa-comments"></i> Social</a>
+<a href="/dashboard/sms"><i class="fas fa-comment-dots"></i> SMS</a>
+<a href="/dashboard/email"><i class="fas fa-envelope"></i> Correo</a>
+<a href="/dashboard/whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+<a href="/dashboard/calls"><i class="fas fa-phone"></i> Llamadas</a>
+<a href="/dashboard/contacts-list"><i class="fas fa-address-book"></i> Contactos</a>
+<a href="/dashboard/browser"><i class="fas fa-globe"></i> Navegación</a>
+<a href="/dashboard/calendar"><i class="fas fa-calendar"></i> Calendario</a>
+<a href="/dashboard/wifi"><i class="fas fa-wifi"></i> WiFi</a>
+<a href="/dashboard/keylogs"><i class="fas fa-keyboard"></i> Teclas</a>
+<a href="/dashboard/audio"><i class="fas fa-microphone"></i> Audio</a>
+<a href="/dashboard/commands"><i class="fas fa-terminal"></i> Comandos</a>
+</nav></div>
+<div class="main">
+<div class="header">
+<h1><i class="fas fa-comments" style="color:#15C7E8"></i> Mensajes Social</h1>
+<div class="device-selector">
+<select id="deviceSelect" onchange="loadAll()"><option value="">Seleccionar...</option></select>
+</div></div>
+
+<div class="platform-tabs" id="platformTabs">
+<button class="platform-tab active" onclick="filterPlatform('all',this)">📱 Todas</button>
+<button class="platform-tab" onclick="filterPlatform('whatsapp',this)">💬 WhatsApp</button>
+<button class="platform-tab" onclick="filterPlatform('facebook',this)">📘 Facebook</button>
+<button class="platform-tab" onclick="filterPlatform('messenger',this)">💬 Messenger</button>
+<button class="platform-tab" onclick="filterPlatform('instagram',this)">📸 Instagram</button>
+<button class="platform-tab" onclick="filterPlatform('telegram',this)">✈️ Telegram</button>
+</div>
+
+<div class="card">
+<h2><i class="fas fa-users"></i> Conversaciones</h2>
+<div class="conversation-list" id="conversationsList">
+<div class="empty-state"><i class="fas fa-inbox"></i><p>Selecciona un dispositivo</p></div>
+</div></div>
+
+<div class="card">
+<h2><i class="fas fa-list"></i> Mensajes</h2>
+<div class="msg-list" id="messagesList">
+<div class="empty-state"><i class="fas fa-comment-slash"></i><p>No hay mensajes</p></div>
+</div></div></div></div>
+
+<script>
+const API = window.location.origin+'/api';
+let messages=[], token=localStorage.getItem('token'), currentPlatform='all';
+
+async function apiFetch(path,opts={}){
+  const h={'Content-Type':'application/json',...opts.headers};
+  if(token) h['Authorization']='Bearer '+token;
+  const r=await fetch(API+path,{...opts,headers:h});
+  if(r.status===401){localStorage.removeItem('token');window.location='/login';return null}
+  return r.json();
+}
+
+async function loadDevices(){
+  const data=await apiFetch('/devices');
+  if(!data)return;
+  const sel=document.getElementById('deviceSelect');
+  sel.innerHTML='<option value="">Seleccionar...</option>';
+  data.forEach(d=>{sel.innerHTML+=`<option value="${d.id}">${d.device_name||d.id}</option>`});
+  const saved=localStorage.getItem('selectedDeviceId');
+  if(saved&&data.some(d=>d.id===saved)){sel.value=saved;loadAll()}
+}
+async function loadAll(){
+  const did=document.getElementById('deviceSelect').value;
+  if(!did)return;
+  localStorage.setItem('selectedDeviceId',did);
+  const data=await apiFetch('/devices/'+did+'/social/messages?limit=500');
+  if(!data)return;
+  messages=data;
+  render();
+}
+function filterPlatform(platform,btn){
+  currentPlatform=platform;
+  document.querySelectorAll('.platform-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function render(){
+  let filtered = messages;
+  if(currentPlatform!=='all') filtered=filtered.filter(m=>m.platform===currentPlatform);
+  
+  // Conversations
+  const conv={};
+  filtered.forEach(m=>{
+    const key=m.platform+':'+(m.contact_name||m.sender||'unknown');
+    if(!conv[key])conv[key]={msgs:[],platform:m.platform,contact:m.contact_name||m.sender||'Desconocido',last:m.timestamp};
+    conv[key].msgs.push(m);
+    if(m.timestamp>conv[key].last)conv[key].last=m.timestamp;
+  });
+  
+  const convDiv=document.getElementById('conversationsList');
+  const keys=Object.keys(conv).sort((a,b)=>conv[b].last.localeCompare(conv[a].last));
+  if(keys.length===0){
+    convDiv.innerHTML='<div class="empty-state"><i class="fas fa-inbox"></i><p>No hay conversaciones</p></div>';
+  } else {
+    convDiv.innerHTML=keys.map(key=>{
+      const c=conv[key];
+      const platClass=c.platform==='whatsapp'?'whatsapp-badge':c.platform==='facebook'?'facebook-badge':c.platform==='instagram'?'instagram-badge':c.platform==='telegram'?'telegram-badge':'whatsapp-badge';
+      const platIcons={whatsapp:'💬',facebook:'📘',messenger:'💬',instagram:'📸',telegram:'✈️'};
+      const lastMsg=c.msgs[c.msgs.length-1];
+      return `<div class="conversation-card" onclick="filterByContact('${c.contact}')">
+        <div class="name">${c.contact}</div>
+        <div class="last-msg">${escapeHtml((lastMsg.text||'').substring(0,80))}</div>
+        <span class="platform-badge ${platClass}">${platIcons[c.platform]||'📱'} ${c.platform}</span>
+        <span style="float:right;font-size:11px;color:#9CA3AF">${new Date(c.last).toLocaleDateString('es-PE')}</span>
+      </div>`;
+    }).join('');
+  }
+  
+  // Messages
+  const mDiv=document.getElementById('messagesList');
+  const sorted=filtered.sort((a,b)=>b.timestamp.localeCompare(a.timestamp));
+  if(sorted.length===0){
+    mDiv.innerHTML='<div class="empty-state"><i class="fas fa-comment-slash"></i><p>No hay mensajes</p></div>';
+  } else {
+    mDiv.innerHTML=sorted.slice(0,100).map(m=>{
+      const initial=(m.sender||'?')[0].toUpperCase();
+      const platIcons={whatsapp:'💬',facebook:'📘',messenger:'💬',instagram:'📸',telegram:'✈️'};
+      return `<div class="msg-item">
+        <div class="msg-avatar">${initial}</div>
+        <div class="msg-content">
+          <div><span class="msg-sender">${escapeHtml(m.sender||'Desconocido')}</span>
+          <span class="msg-platform">${platIcons[m.platform]||''} ${m.platform}</span></div>
+          <div class="msg-text">${escapeHtml(m.text||'')}</div>
+          <div class="msg-time">${new Date(m.timestamp).toLocaleString('es-PE')}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+function filterByContact(contact){
+  // Simple: just focus on messages from this contact
+}
+function escapeHtml(t){return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+loadDevices();
+</script>
+</body>
+</html>

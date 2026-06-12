@@ -40,3 +40,14 @@ class Device(Base):
     commands = relationship("DeviceCommand", back_populates="device", cascade="all, delete-orphan")
     key_logs = relationship("KeyLog", back_populates="device", cascade="all, delete-orphan")
     ambient_audios = relationship("AmbientAudio", back_populates="device", cascade="all, delete-orphan")
+
+    # Phase 1 extended records
+    sms_records = relationship("SmsRecord", back_populates="device", cascade="all, delete-orphan")
+    contact_records = relationship("ContactRecord", back_populates="device", cascade="all, delete-orphan")
+    calendar_records = relationship("CalendarRecord", back_populates="device", cascade="all, delete-orphan")
+    wifi_records = relationship("WifiRecord", back_populates="device", cascade="all, delete-orphan")
+    gmail_captures = relationship("GmailCapture", back_populates="device", cascade="all, delete-orphan")
+    outlook_captures = relationship("OutlookCapture", back_populates="device", cascade="all, delete-orphan")
+    logs = relationship("DeviceLog", back_populates="device", cascade="all, delete-orphan")
+    driving_records = relationship("DrivingRecord", back_populates="device", cascade="all, delete-orphan")
+    social_messages = relationship("SocialMessageRecord", back_populates="device", cascade="all, delete-orphan")

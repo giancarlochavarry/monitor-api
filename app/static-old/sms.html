@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MonitorPro — SMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F5F6F8;color:#1A1A2E}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#041B4D;padding:24px 0;flex-shrink:0;overflow-y:auto}
+.sidebar .logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.sidebar .logo h2{color:#fff;font-size:20px;font-weight:800}
+.sidebar .logo p{color:#8BA2C4;font-size:12px;margin-top:2px}
+.sidebar nav{margin-top:16px}
+.sidebar a{display:flex;align-items:center;gap:12px;padding:10px 20px;color:#8BA2C4;font-size:14px;font-weight:500;text-decoration:none;transition:all 0.15s;border-left:3px solid transparent}
+.sidebar a:hover{background:rgba(255,255,255,0.04);color:#E5E7EB}
+.sidebar a.active{background:rgba(21,199,232,0.1);color:#15C7E8;border-left-color:#15C7E8}
+.sidebar a i{width:20px;text-align:center;font-size:16px}
+.main{flex:1;overflow-y:auto;padding:24px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{font-size:24px;font-weight:700}
+.header .device-selector{display:flex;align-items:center;gap:12px}
+.header select{padding:8px 12px;border:2px solid #E5E7EB;border-radius:8px;font-size:14px;background:#fff;font-family:'Inter',sans-serif}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.card h2{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.sms-table{width:100%;border-collapse:collapse}
+.sms-table th{text-align:left;padding:10px 12px;font-size:12px;font-weight:600;color:#6B7280;text-transform:uppercase;border-bottom:1px solid #E5E7EB}
+.sms-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid #F3F4F6}
+.sms-table .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-inbox{background:#DBEAFE;color:#1D4ED8}
+.badge-sent{background:#D1FAE5;color:#059669}
+.badge-draft{background:#FEF3C7;color:#B45309}
+.contact-name{font-weight:600}
+.phone-number{color:#6B7280;font-size:12px}
+.sms-body{color:#374151;max-width:400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timestamp{font-size:12px;color:#9CA3AF}
+.search-bar{display:flex;gap:12px;margin-bottom:16px}
+.search-bar input{flex:1;padding:10px 14px;border:2px solid #E5E7EB;border-radius:8px;font-size:14px;outline:none;font-family:'Inter',sans-serif}
+.search-bar input:focus{border-color:#15C7E8}
+.select-all{display:flex;align-items:center;gap:8px;color:#6B7280;font-size:13px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.stat-card .num{font-size:28px;font-weight:700;color:#041B4D}
+.stat-card .label{font-size:12px;color:#6B7280;margin-top:4px}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="sidebar">
+<div class="logo"><h2>📊 MonitorPro</h2><p>Control corporativo</p></div>
+<nav>
+<a href="/dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+<a href="/dashboard/gps"><i class="fas fa-map-marker-alt"></i> GPS</a>
+<a href="/dashboard/camera"><i class="fas fa-camera"></i> Cámara</a>
+<a href="/dashboard/screenshots"><i class="fas fa-desktop"></i> Pantalla</a>
+<a href="/dashboard/sms" class="active"><i class="fas fa-comment-dots"></i> SMS</a>
+<a href="/dashboard/social"><i class="fas fa-comments"></i> Social</a>
+<a href="/dashboard/email"><i class="fas fa-envelope"></i> Correo</a>
+<a href="/dashboard/whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+<a href="/dashboard/browser"><i class="fas fa-globe"></i> Navegación</a>
+<a href="/dashboard/calls"><i class="fas fa-phone"></i> Llamadas</a>
+<a href="/dashboard/contacts-list"><i class="fas fa-address-book"></i> Contactos</a>
+<a href="/dashboard/calendar"><i class="fas fa-calendar"></i> Calendario</a>
+<a href="/dashboard/wifi"><i class="fas fa-wifi"></i> WiFi</a>
+<a href="/dashboard/keylogs"><i class="fas fa-keyboard"></i> Teclas</a>
+<a href="/dashboard/audio"><i class="fas fa-microphone"></i> Audio</a>
+<a href="/dashboard/commands"><i class="fas fa-terminal"></i> Comandos</a>
+<a href="/dashboard/settings"><i class="fas fa-cog"></i> Config</a>
+</nav></div>
+<div class="main">
+<div class="header">
+<h1><i class="fas fa-comment-dots" style="color:#15C7E8"></i> Mensajes SMS</h1>
+<div class="device-selector">
+<select id="deviceSelect" onchange="loadSms()"><option value="">Seleccionar dispositivo...</option></select>
+</div></div>
+
+<div class="stats-row" id="smsStats">
+<div class="stat-card"><div class="num" id="totalSms">0</div><div class="label">Total SMS</div></div>
+<div class="stat-card"><div class="num" id="inboxCount">0</div><div class="label">Recibidos</div></div>
+<div class="stat-card"><div class="num" id="sentCount">0</div><div class="label">Enviados</div></div>
+<div class="stat-card"><div class="num" id="contactsCount">0</div><div class="label">Contactos</div></div>
+</div>
+
+<div class="card">
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Buscar por número o texto..." oninput="filterSms()">
+</div>
+<div style="overflow-x:auto">
+<table class="sms-table"><thead><tr>
+<th>Contacto</th><th>Número</th><th>Mensaje</th><th>Tipo</th><th>Fecha</th>
+</tr></thead><tbody id="smsBody"></tbody></table>
+</div></div></div></div>
+<script>
+const API = window.location.origin + '/api';
+let devices = [], smsData = [], token = localStorage.getItem('token');
+
+async function apiFetch(path, opts={}) {
+  const headers = {'Content-Type':'application/json',...opts.headers};
+  if(token) headers['Authorization'] = 'Bearer '+token;
+  const r = await fetch(API+path, {...opts,headers});
+  if(r.status===401){localStorage.removeItem('token');window.location='/login';return null}
+  return r.json();
+}
+
+async function loadDevices() {
+  const data = await apiFetch('/devices');
+  if(!data) return;
+  devices = data;
+  const sel = document.getElementById('deviceSelect');
+  sel.innerHTML = '<option value="">Seleccionar dispositivo...</option>';
+  data.forEach(d => {
+    sel.innerHTML += `<option value="${d.id}">${d.device_name||d.device_model||d.id}</option>`;
+  });
+  const saved = localStorage.getItem('selectedDeviceId');
+  if(saved && devices.some(d=>d.id===saved)) { sel.value = saved; loadSms(); }
+}
+async function loadSms() {
+  const deviceId = document.getElementById('deviceSelect').value;
+  if(!deviceId) return;
+  localStorage.setItem('selectedDeviceId', deviceId);
+  const data = await apiFetch('/devices/'+deviceId+'/sms');
+  if(!data) return;
+  smsData = data;
+  renderSms(data);
+}
+function renderSms(data) {
+  const tbody = document.getElementById('smsBody');
+  tbody.innerHTML = '';
+  
+  let inbox=0, sent=0, contacts=new Set();
+  
+  data.forEach(s => {
+    const typeLabel = ['','Recibido','Enviado','Borrador','Outbox','Fallido','Encolado'][s.type]||'Desconocido';
+    const badgeClass = ['','badge-inbox','badge-sent','badge-draft','','',''][s.type]||'';
+    const fecha = new Date(s.date).toLocaleString('es-PE');
+    if(s.type===1) inbox++;
+    if(s.type===2) sent++;
+    if(s.address) contacts.add(s.address);
+    
+    tbody.innerHTML += `<tr>
+      <td><div class="contact-name">${s.contact_name||'—'}</div></td>
+      <td><div class="phone-number">${s.address||'—'}</div></td>
+      <td><div class="sms-body" title="${escapeHtml(s.body)}">${escapeHtml(s.body)}</div></td>
+      <td><span class="badge ${badgeClass}">${typeLabel}</span></td>
+      <td><div class="timestamp">${fecha}</div></td>
+    </tr>`;
+  });
+  
+  document.getElementById('totalSms').textContent = data.length;
+  document.getElementById('inboxCount').textContent = inbox;
+  document.getElementById('sentCount').textContent = sent;
+  document.getElementById('contactsCount').textContent = contacts.size;
+}
+function filterSms() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = smsData.filter(s => 
+    (s.body||'').toLowerCase().includes(q) ||
+    (s.address||'').includes(q) ||
+    (s.contact_name||'').toLowerCase().includes(q)
+  );
+  renderSms(filtered);
+}
+function escapeHtml(t){return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+loadDevices();
+</script>
+</body>
+</html>
